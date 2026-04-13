@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillGap AI — Resume Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══ NAV ══════════════════════════════════════════════════════════════════ -->
+  <nav class="nav">
+    <div class="nav-logo">
+      <span class="logo-mark">◈</span>
+      SkillGap<span class="logo-accent">AI</span>
+    </div>
+    <div class="nav-pill">Free · Runs in your browser · No signup</div>
+  </nav>
+
+  <!-- ══ HERO ══════════════════════════════════════════════════════════════════ -->
+  <section class="hero">
+    <div class="hero-badge">Resume Intelligence Tool</div>
+    <h1 class="hero-title">
+      Know exactly what's<br/>
+      <em>missing from your resume.</em>
+    </h1>
+    <p class="hero-sub">
+      Upload your resume, pick a target role — get your ATS score,<br/>
+      a full skill breakdown, and a clear roadmap to close the gap.
+    </p>
+  </section>
+
+  <!-- ══ MAIN WORKSPACE ════════════════════════════════════════════════════════ -->
+  <main class="workspace">
+
+    <!-- Input Column -->
+    <div class="col-input">
+
+      <!-- Upload -->
+      <div class="card">
+        <div class="card-label">01 — Upload Resume</div>
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="resumeFile" accept=".pdf" hidden />
+          <div class="upload-idle" id="uploadIdle">
+            <div class="upload-arrow">↑</div>
+            <div class="upload-text">Drop your PDF here</div>
+            <div class="upload-hint">or click to browse</div>
+          </div>
+          <div class="upload-done" id="uploadDone" style="display:none">
+            <span class="done-icon">✓</span>
+            <span class="done-name" id="doneName">resume.pdf</span>
+            <button class="done-clear" id="doneClear">✕</button>
+          </div>
+        </div>
+        <div class="upload-note">PDF only · Parsed locally · Never uploaded</div>
+      </div>
+
+      <!-- Role -->
+      <div class="card">
+        <div class="card-label">02 — Target Role</div>
+        <input
+          type="text"
+          id="roleInput"
+          class="role-field"
+          placeholder="e.g. Data Scientist…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <div class="quick-roles">
+          <span class="qr-label">Quick pick →</span>
+          <span class="qr-chip" data-role="Software Engineer">SWE</span>
+          <span class="qr-chip" data-role="Data Scientist">DS</span>
+          <span class="qr-chip" data-role="VLSI Engineer">VLSI</span>
+          <span class="qr-chip" data-role="Machine Learning Engineer">MLE</span>
+          <span class="qr-chip" data-role="DevOps Engineer">DevOps</span>
+          <span class="qr-chip" data-role="Frontend Developer">Frontend</span>
+          <span class="qr-chip" data-role="Backend Developer">Backend</span>
+          <span class="qr-chip" data-role="Data Analyst">DA</span>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <button class="btn-run" id="analyzeBtn">
+        Analyze Resume <span>→</span>
+      </button>
+
+    </div>
+
+    <!-- Results Column -->
+    <div class="col-results" id="colResults">
+
+      <!-- Idle -->
+      <div class="state-idle" id="stateIdle">
+        <div class="idle-glyph">◈</div>
+        <p class="idle-title">Waiting for your resume</p>
+        <p class="idle-sub">Fill in the form on the left and hit Analyze.</p>
+        <div class="idle-tags">
+          <span>ATS Score</span><span>Skill Gaps</span><span>Roadmap</span><span>Strengths</span>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div class="state-loading" id="stateLoading" style="display:none">
+        <div class="spinner"></div>
+        <p class="loading-msg" id="loadingMsg">Parsing resume…</p>
+      </div>
+
+      <!-- Results -->
+      <div class="state-results" id="stateResults" style="display:none">
+
+        <div class="results-topbar">
+          <span class="results-for" id="resultsFor">—</span>
+          <button class="btn-back" id="btnBack">← New Analysis</button>
+        </div>
+
+        <!-- Score + Metrics row -->
+        <div class="top-row">
+
+          <!-- Score -->
+          <div class="card score-card">
+            <div class="card-label">ATS Score</div>
+            <div class="score-big" id="scoreBig">0</div>
+            <div class="score-bar-wrap">
+              <div class="score-bar" id="scoreBar"></div>
+            </div>
+            <div class="score-grade" id="scoreGrade">—</div>
+          </div>
+
+          <!-- Three metrics -->
+          <div class="metrics-trio">
+            <div class="card metric-card">
+              <div class="metric-num" id="mCore">—</div>
+              <div class="metric-lbl">Core Skills</div>
+              <div class="mbar-wrap"><div class="mbar" id="bCore"></div></div>
+            </div>
+            <div class="card metric-card">
+              <div class="metric-num" id="mTools">—</div>
+              <div class="metric-lbl">Tools</div>
+              <div class="mbar-wrap"><div class="mbar" id="bTools"></div></div>
+            </div>
+            <div class="card metric-card">
+              <div class="metric-num" id="mKw">—</div>
+              <div class="metric-lbl">Keywords</div>
+              <div class="mbar-wrap"><div class="mbar" id="bKw"></div></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Profile summary -->
+        <div class="card summary-card">
+          <div class="summary-item" id="summaryS"></div>
+          <div class="summary-divider"></div>
+          <div class="summary-item" id="summaryW"></div>
+        </div>
+
+        <!-- Skills grid -->
+        <div class="skills-grid">
+          <div class="card skills-card">
+            <div class="skills-head">
+              <span class="sh-dot green"></span>
+              <span class="sh-title">Matched Skills</span>
+              <span class="sh-count" id="cntMatched">0</span>
+            </div>
+            <div class="tags-box" id="tagsMatched"></div>
+          </div>
+          <div class="card skills-card">
+            <div class="skills-head">
+              <span class="sh-dot red"></span>
+              <span class="sh-title">Missing Skills</span>
+              <span class="sh-count" id="cntMissing">0</span>
+            </div>
+            <div class="tags-box" id="tagsMissing"></div>
+          </div>
+        </div>
+
+        <!-- Roadmap -->
+        <div class="card roadmap-card">
+          <div class="skills-head">
+            <span class="sh-title">Improvement Roadmap</span>
+          </div>
+          <div class="roadmap-list" id="roadmapList"></div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <span>SkillGap AI — built for job seekers & students</span>
+    <span>Zero backend · Zero data collection · 100% free</span>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
